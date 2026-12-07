@@ -1,0 +1,128 @@
+# ============================================================
+# Manufyn Drawing-AI pipeline configuration
+# Everything drawing-agnostic lives here. NO per-drawing values.
+# ============================================================
+
+io:
+  dpi: 400                    # PDF rasterization DPI (>=300 needed for small tolerances)
+  max_side_px: 6000           # downscale guard for huge scans
+
+detector:
+  # Stage 1: object detector that finds each callout box
+  weights: "models/callout_yolov8n.pt"   # trained YOLOv8-nano weights
+  conf_threshold: 0.30
+  iou_threshold: 0.45
+  classes:                     # class ids must match dataset/data.yaml
+    - dimension_set
+    - gdt_frame
+    - datum
+    - surface_finish
+    - note
+    - thread_callout
+  # If weights are missing (model not trained yet) the pipeline falls
+  # back to a classical text-region proposer so it still runs end-to-end.
+  fallback: "classical"        # classical | none
+  crop_pad_px: 6               # padding added around each detected bbox before OCR
+
+ocr:
+  engine: "paddle"             # paddle | tesseract
+  lang: "en"
+  min_conf: 0.50
+  upscale_crop_to_px: 96       # crops are upscaled so text height ~ this many px
+  rotations: [0, 90, 270]      # vertical dimensions: OCR best-of rotations
+
+criticality:
+  # A characteristic is CRITICAL if ANY rule matches
+  tolerance_band_critical_mm: 0.05     # total band <= this => critical
+  tolerance_band_major_mm: 0.20        # <= this => major, else minor
+  gdt_always_critical: true            # any GD&T frame => critical
+  fit_dimensions_critical: true        # H7/g6 etc. => critical (fit/function)
+  thread_critical: true
+  keywords_critical: ["CRITICAL", "CTQ", "KEY", "SAFETY"]
+
+ballooning:
+  radius_px: 22
+  font_scale: 0.7
+  color_by_class:
+    dimension_set: [0, 0, 255]     # BGR red
+    gdt_frame: [255, 0, 0]         # blue
+    datum: [0, 160, 0]
+    surface_finish: [180, 0, 180]
+    note: [128, 128, 0]
+    thread_callout: [0, 128, 255]
+  numbering: "reading_order"       # reading_order | clockwise
+
+measuring_aids:
+  # rule table: first matching rule wins (top-down)
+  rules:
+    - {feature: "gdt",            aid: "CMM"}
+    - {feature: "thread",         aid: "Thread plug/ring gauge"}
+    - {feature: "surface_finish", aid: "Surface roughness tester"}
+    - {feature: "radius",         aid: "Radius gauge / profile projector"}
+    - {feature: "chamfer",        aid: "Profile projector / chamfer gauge"}
+    - {feature: "angle",          aid: "Bevel protractor / CMM"}
+    - {feature: "diameter_internal", band_le_mm: 0.02, aid: "Air gauge / bore micrometer"}
+    - {feature: "diameter_internal", aid: "Plug gauge / bore gauge"}
+    - {feature: "diameter",       band_le_mm: 0.02, aid: "Micrometer (0.001 mm)"}
+    - {feature: "diameter",       band_le_mm: 0.10, aid: "Micrometer (0.01 mm)"}
+    - {feature: "diameter",       aid: "Vernier caliper"}
+    - {feature: "linear",         band_le_mm: 0.02, aid: "Micrometer / CMM"}
+    - {feature: "linear",         band_le_mm: 0.10, aid: "Micrometer (0.01 mm)"}
+    - {feature: "linear",         aid: "Vernier caliper"}
+  default_aid: "Vernier caliper"
+  default_tolerance_band_mm: 0.50   # assumed band for untoleranced dims (per ISO 2768-m, override per company std)
+
+materials:
+  # lexicon used to scan the title block / notes. Extend freely.
+  lexicon:
+    "EN8": {family: steel, machinability: 0.7, density_kg_m3: 7850, rate_inr_kg: 75}
+    "EN19": {family: steel, machinability: 0.55, density_kg_m3: 7850, rate_inr_kg: 95}
+    "EN24": {family: steel, machinability: 0.5, density_kg_m3: 7850, rate_inr_kg: 110}
+    "MS": {family: steel, machinability: 0.75, density_kg_m3: 7850, rate_inr_kg: 62}
+    "C45": {family: steel, machinability: 0.65, density_kg_m3: 7850, rate_inr_kg: 78}
+    "SS304": {family: stainless, machinability: 0.45, density_kg_m3: 8000, rate_inr_kg: 240}
+    "SS316": {family: stainless, machinability: 0.4, density_kg_m3: 8000, rate_inr_kg: 310}
+    "AL6061": {family: aluminium, machinability: 0.9, density_kg_m3: 2700, rate_inr_kg: 260}
+    "AL7075": {family: aluminium, machinability: 0.8, density_kg_m3: 2810, rate_inr_kg: 420}
+    "BRASS": {family: brass, machinability: 0.95, density_kg_m3: 8500, rate_inr_kg: 540}
+    "CAST IRON": {family: cast_iron, machinability: 0.7, density_kg_m3: 7200, rate_inr_kg: 70}
+  aliases:
+    "ALUMINIUM 6061": "AL6061"
+    "AL 6061": "AL6061"
+    "6061-T6": "AL6061"
+    "STAINLESS STEEL 304": "SS304"
+    "SS-304": "SS304"
+    "MILD STEEL": "MS"
+
+feasibility:
+  # process capability limits by material family (min achievable tolerance, mm)
+  min_tolerance_mm:
+    steel: 0.005
+    stainless: 0.008
+    aluminium: 0.005
+    brass: 0.005
+    cast_iron: 0.02
+  min_surface_ra_um:
+    turning: 0.4
+    milling: 0.8
+    grinding: 0.1
+
+cost:
+  currency: "INR"
+  machine_rate_per_hr:
+    turning: 450
+    milling: 650
+    grinding: 800
+    cmm_inspection: 900
+  base_setup_min: 30
+  min_per_characteristic:        # machining minutes added per characteristic by criticality
+    Critical: 6
+    Major: 3
+    Minor: 1.5
+  inspection_min_per_characteristic:
+    Critical: 4
+    Major: 2
+    Minor: 0.5
+  overhead_pct: 0.25
+  profit_pct: 0.15
+  stock_allowance_mm: 3          # added to bounding size for raw stock weight

@@ -1,0 +1,38 @@
+{
+  "mode": "balloon+excel (stages 1-2 focus)",
+  "drawing": "auto_ballooned_dwg",
+  "pages": 1,
+  "detections": 21,
+  "characteristics_parsed": 4,
+  "critical": 0,
+  "material": "UNKNOWN",
+  "excel": "out\\auto_ballooned_dwg_balloon_report.xlsx",
+  "ballooned_images": [
+    "out\\auto_ballooned_dwg_p1_ballooned.png"
+  ],
+  "ocr_audit_csv": "out\\auto_ballooned_dwg_ocr_audit.csv",
+  "needs_human_review": [
+    {
+      "balloon": 2,
+      "page_bbox": [
+        27,
+        746,
+        393,
+        832
+      ],
+      "text": "@ 0 383",
+      "conf": 0.72
+    },
+    {
+      "balloon": 4,
+      "page_bbox": [
+        707,
+        1490,
+        1016,
+        1577
+      ],
+      "text": "4x",
+      "conf": 0.79
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+# Pyrefly type-checker configuration.
+#
+# Without this, pyrefly falls back to the stale system Python 3.6 install and
+# reports false "Cannot find module" errors for cv2, h5py, numpy, edocr2, etc.
+
+# Use the project's virtualenv (Python 3.12) so pyrefly resolves installed
+# third-party packages from the right site-packages.
+python-interpreter = "d:/Code/Projects/.venv/Scripts/python.exe"
+
+# edocr2 is installed editable through a runtime finder (.pth) that static
+# checkers can't execute, so point pyrefly at the repo root: that makes
+# `import edocr2` resolve to ./edocr2/edocr2.
+search-path = ["edocr2"]

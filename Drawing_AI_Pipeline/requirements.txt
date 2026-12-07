@@ -1,0 +1,11 @@
+opencv-python>=4.8
+numpy>=1.24
+PyMuPDF>=1.23
+paddleocr>=2.7
+paddlepaddle>=2.5
+pytesseract==0.3.8
+ultralytics>=8.1
+openpyxl>=3.1
+PyYAML>=6.0
+# optional 2D->3D:
+# cadquery>=2.4

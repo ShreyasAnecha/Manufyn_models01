@@ -1,0 +1,13 @@
+# Pinned, mutually-compatible versions for the v0 pipeline.
+#
+# NOTE: PaddleOCR 3.x (current) has a different API from 2.x.
+# extract.py targets the 3.x API. NumPy 2.x is fine with PaddleOCR 3.x.
+
+numpy>=1.26.4
+opencv-python-headless>=4.10.0.84
+openpyxl>=3.1.5
+pymupdf>=1.24.14
+
+# Local OCR — models download on first run, then fully offline.
+paddleocr>=3.0.0
+paddlepaddle>=3.0.0      # CPU build; use paddlepaddle-gpu if you have CUDA

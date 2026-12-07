@@ -1,0 +1,8 @@
+{
+    "python.defaultInterpreterPath": "d:\\Code\\Projects\\.venv\\Scripts\\python.exe",
+    "python.terminal.activateEnvironment": true,
+    "python.analysis.extraPaths": [
+        "d:\\Code\\Projects\\.venv\\Lib\\site-packages"
+    ],
+    "python.analysis.diagnosticsSource": "Pylance + Pyrefly"
+}

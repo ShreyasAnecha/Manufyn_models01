@@ -1,0 +1,26 @@
+opencv-python>=4.8
+numpy>=1.19.5
+Pillow>=8.4.0
+pytesseract>=0.3.10        # also needs the `tesseract` system binary
+openpyxl>=3.1
+pandas>=1.1.5
+matplotlib>=3.3.0
+scipy>=1.5.0
+pdf2image>=1.16.3           # PDF input; needs the `poppler` system binary
+
+# Production 3D (true parametric STEP). Install to enable build_step():
+cadquery>=1.2.4             # pulls in the OpenCASCADE kernel (OCP)
+
+# Optional high-accuracy LOCAL extraction backend (extract_edocr):
+# Everything runs in-house - no cloud, no API keys. eDOCr2 is built for
+# mechanical drawings and its recognizer is trained on Ø / ± / ° / GD&T.
+#   pip install tensorflow keras-ocr
+#   git clone https://github.com/javvi51/edocr2   # + download recognizer
+#   models from its Releases page; set EDOCR_MODEL_DIR or Settings.edocr_model_dir
+
+# Optional better-DETECTION OCR engines (--backend easyocr|paddleocr), local:
+# They locate oriented/scattered drawing text better than Tesseract; symbol
+# reading (Ø, GD&T) is still handled by the logic layer in symbols.py.
+easyocr>=1.7
+paddleocr>=2.7 
+paddlepaddle>=1.8.5
